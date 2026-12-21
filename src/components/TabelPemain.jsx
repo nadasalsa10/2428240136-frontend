@@ -42,8 +42,15 @@ export default function TabelPemain({
               <td className="mono">{p.nomorPunggung ?? '—'}</td>
               <td>{p.kewarganegaraan || '—'}</td>
               <td>
-                {[p.alamat?.jalan, p.alamat?.kota].filter(Boolean).join(', ') ||
-                  '—'}
+                {p.alamat?.jalan || p.alamat?.kota ? (
+                  <>
+                    {p.alamat?.jalan}
+                    {p.alamat?.jalan && p.alamat?.kota ? ', ' : ''}
+                    {p.alamat?.kota && <strong>{p.alamat.kota}</strong>}
+                  </>
+                ) : (
+                  '—'
+                )}
               </td>
               {bolehTulis && (
                 <td className="kanan nowrap">

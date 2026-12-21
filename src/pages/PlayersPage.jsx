@@ -176,6 +176,28 @@ export default function PlayersPage() {
     setKotaInput(q.kota);
   }, [q.kota]);
 
+  // Terapkan filter Klub & Kota otomatis saat pengguna mengetik (debounce 300ms)
+  useEffect(() => {
+    const klubBersih = klubInput.trim();
+    const kotaBersih = kotaInput.trim();
+    if (klubBersih === q.klub && kotaBersih === q.kota) return undefined;
+
+    const timer = setTimeout(() => {
+      const baru = {
+        ...q,
+        klub: klubBersih,
+        kota: kotaBersih,
+        page: '1',
+      };
+      setParams(
+        Object.fromEntries(Object.entries(baru).filter(([, v]) => v !== '')),
+        { replace: true }
+      );
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [klubInput, kotaInput]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Hilangkan pesan sukses otomatis setelah 3 detik (Latihan Pertemuan 5)
   useEffect(() => {
     if (!suksesPesan) return undefined;
@@ -360,6 +382,9 @@ export default function PlayersPage() {
             ))}
           </select>
         </label>
+
+        {/* Memastikan tombol Enter pada input Klub/Kota langsung memicu onSubmit */}
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
       </form>
 
       {suksesPesan && (
