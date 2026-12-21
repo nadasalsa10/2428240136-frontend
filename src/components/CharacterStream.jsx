@@ -7,9 +7,10 @@ const WARNA = {
   hijau: '#49A04F',
   teal: '#0B9A86',
   ungu: '#9B6BE0',
+  putihBola: '#F8FAFC',
+  gelapBola: '#1E293B',
 };
 
-// Generator path poligon bergelombang / bintang / bunga agar bentuk organik & tajam
 function buatPathBunga(kelopak, rLuar, rDalam) {
   const titik = [];
   const total = kelopak * 2;
@@ -38,13 +39,122 @@ function buatPathBintangTajam(ujung, rLuar, rDalam) {
   for (let i = 0; i < ujung * 2; i++) {
     const sudut = (i * Math.PI) / ujung - Math.PI / 2;
     const r = i % 2 === 0 ? rLuar : rDalam;
-    pts.push(`${(Math.cos(sudut) * r).toFixed(1)},${(Math.sin(sudut) * r).toFixed(1)}`);
+    pts.push(
+      `${(Math.cos(sudut) * r).toFixed(1)},${(Math.sin(sudut) * r).toFixed(1)}`
+    );
   }
   return `M ${pts[0]} L ${pts.slice(1).join(' L ')} Z`;
 }
 
-function BentukKarakter({ bentuk, warna }) {
+function BentukKarakter({ bentuk, warna, nomor }) {
   switch (bentuk) {
+    case 'bola':
+      return (
+        <g>
+          <circle
+            cx="0"
+            cy="0"
+            r="46"
+            fill={WARNA.putihBola}
+            stroke={WARNA.gelapBola}
+            strokeWidth="4.5"
+          />
+          {/* Panel pentagon bola sepak klasik */}
+          <polygon
+            points="0,-43 13,-31 8,-18 -8,-18 -13,-31"
+            fill={WARNA.gelapBola}
+          />
+          <polygon points="-44,-12 -32,-22 -24,-8 -33,8 -45,2" fill={WARNA.gelapBola} />
+          <polygon points="44,-12 32,-22 24,-8 33,8 45,2" fill={WARNA.gelapBola} />
+          <polygon points="-24,38 -10,27 10,27 24,38 0,46" fill={WARNA.gelapBola} />
+        </g>
+      );
+    case 'jersey':
+      return (
+        <g>
+          <path
+            d="M -22 -42 L -48 -20 L -34 -2 L -25 -10 L -25 44 L 25 44 L 25 -10 L 34 -2 L 48 -20 L 22 -42 C 14 -32 -14 -32 -22 -42 Z"
+            fill={warna}
+            stroke="#161618"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {/* Garis kerah */}
+          <path
+            d="M -16 -39 C -8 -28 8 -28 16 -39"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          {nomor && (
+            <text
+              x="0"
+              y="32"
+              textAnchor="middle"
+              fill="#ffffff"
+              fontSize="20"
+              fontWeight="800"
+              fontFamily="Plus Jakarta Sans, sans-serif"
+            >
+              {nomor}
+            </text>
+          )}
+        </g>
+      );
+    case 'trofi':
+      return (
+        <g>
+          {/* Gagang kiri-kanan trofi */}
+          <path
+            d="M -26 -24 C -46 -24 -46 4 -24 6"
+            fill="none"
+            stroke={warna}
+            strokeWidth="8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 26 -24 C 46 -24 46 4 24 6"
+            fill="none"
+            stroke={warna}
+            strokeWidth="8"
+            strokeLinecap="round"
+          />
+          {/* Badan piala */}
+          <path
+            d="M -30 -36 L 30 -36 L 24 6 C 20 22 -20 22 -24 6 Z"
+            fill={warna}
+          />
+          <rect x="-8" y="16" width="16" height="16" rx="4" fill={warna} />
+          <rect x="-24" y="30" width="48" height="12" rx="6" fill="#18181b" />
+        </g>
+      );
+    case 'perisai':
+      return (
+        <g>
+          <path
+            d="M 0 -46 L 38 -32 L 34 6 C 30 26 14 38 0 46 C -14 38 -30 26 -34 6 L -38 -32 Z"
+            fill={warna}
+          />
+          <path
+            d="M 0 -36 L 28 -25 L 25 4 C 22 19 10 28 0 35"
+            fill="none"
+            stroke="rgba(255,255,255,0.4)"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    case 'peluit':
+      return (
+        <g>
+          <path
+            d="M -42 -12 L 8 -12 C 30 -12 44 2 44 18 C 44 34 28 44 12 44 C -8 44 -20 30 -18 10 L -42 4 Z"
+            fill={warna}
+          />
+          <circle cx="-30" cy="-16" r="10" fill="none" stroke="#18181b" strokeWidth="4.5" />
+        </g>
+      );
     case 'bulat':
       return <circle cx="0" cy="0" r="46" fill={warna} />;
     case 'bunga6':
@@ -81,13 +191,13 @@ function BentukKarakter({ bentuk, warna }) {
   }
 }
 
-function MataKarakter({ gaya = 'normal', offset }) {
+function MataKarakter({ gaya = 'normal', offset, yShift = 0 }) {
   const dx = offset.x * 3.4;
   const dy = offset.y * 2.6;
 
   if (gaya === 'santai') {
     return (
-      <g>
+      <g transform={`translate(0 ${yShift})`}>
         <ellipse cx="-13" cy="2" rx="10" ry="8" fill="#ffffff" />
         <ellipse cx="13" cy="2" rx="10" ry="8" fill="#ffffff" />
         <circle cx={-13 + dx * 0.7} cy={3 + dy * 0.6} r="4.8" fill="#141414" />
@@ -100,19 +210,29 @@ function MataKarakter({ gaya = 'normal', offset }) {
 
   if (gaya === 'usil') {
     return (
-      <g>
+      <g transform={`translate(0 ${yShift})`}>
         <ellipse cx="-13" cy="4" rx="9.5" ry="12" fill="#ffffff" />
         <ellipse cx="13" cy="4" rx="9.5" ry="12" fill="#ffffff" />
         <ellipse cx={-12 + dx} cy={5 + dy} rx="4.8" ry="6.5" fill="#141414" />
         <ellipse cx={12 + dx} cy={5 + dy} rx="4.8" ry="6.5" fill="#141414" />
-        <path d="M -25 -10 L -2 -2" stroke="#141414" strokeWidth="5.5" strokeLinecap="round" />
-        <path d="M 25 -10 L 2 -2" stroke="#141414" strokeWidth="5.5" strokeLinecap="round" />
+        <path
+          d="M -25 -10 L -2 -2"
+          stroke="#141414"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 25 -10 L 2 -2"
+          stroke="#141414"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+        />
       </g>
     );
   }
 
   return (
-    <g>
+    <g transform={`translate(0 ${yShift})`}>
       <ellipse cx="-13" cy="0" rx="10" ry="16" fill="#ffffff" />
       <ellipse cx="13" cy="0" rx="10" ry="16" fill="#ffffff" />
       <ellipse cx={-12 + dx} cy={dy} rx="5.3" ry="10.2" fill="#141414" />
@@ -121,76 +241,76 @@ function MataKarakter({ gaya = 'normal', offset }) {
   );
 }
 
-// Aliran kurva S karakter dari kanan atas (kecil) melengkung ke tengah lalu membesar di bawah
+// Aliran kurva S memadukan karakter ceria Vellum + elemen sepak bola (bola, jersey, trofi, perisai, peluit)
 const DAFTAR_KARAKTER = [
   // Ekor kanan atas (kecil)
-  { x: 928, y: 12, s: 0.25, r: -12, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
-  { x: 966, y: 26, s: 0.27, r: 10, b: 'bunga8', w: WARNA.ungu, m: 'normal' },
-  { x: 1004, y: 18, s: 0.24, r: -8, b: 'bulat', w: WARNA.kuning, m: 'normal' },
-  { x: 978, y: 58, s: 0.28, r: 14, b: 'duri12', w: WARNA.teal, m: 'normal' },
-  { x: 1020, y: 56, s: 0.29, r: -6, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
-  { x: 1054, y: 40, s: 0.27, r: 12, b: 'bintang5', w: WARNA.pink, m: 'normal' },
-  { x: 1068, y: 80, s: 0.31, r: -14, b: 'duri12', w: WARNA.hijau, m: 'normal' },
-  { x: 1026, y: 98, s: 0.32, r: 8, b: 'bunga6', w: WARNA.ungu, m: 'normal' },
-  { x: 1114, y: 98, s: 0.35, r: 6, b: 'bunga6', w: WARNA.kuning, m: 'normal' },
-  { x: 1068, y: 124, s: 0.34, r: -10, b: 'duri12', w: WARNA.oranye, m: 'santai' },
-  { x: 1112, y: 148, s: 0.36, r: 15, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
-  { x: 1064, y: 168, s: 0.36, r: -8, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
-  { x: 1152, y: 174, s: 0.38, r: 10, b: 'bunga8', w: WARNA.kuning, m: 'normal' },
-  { x: 1074, y: 204, s: 0.39, r: -12, b: 'duri12', w: WARNA.pink, m: 'normal' },
-  { x: 1132, y: 214, s: 0.41, r: 8, b: 'bunga6', w: WARNA.oranye, m: 'normal' },
-  { x: 1094, y: 256, s: 0.42, r: -6, b: 'bintang5', w: WARNA.kuning, m: 'normal' },
-  { x: 1154, y: 272, s: 0.44, r: 12, b: 'bunga8', w: WARNA.oranye, m: 'normal' },
+  { x: 932, y: 16, s: 0.27, r: -10, b: 'bola', w: WARNA.putihBola, m: 'normal' },
+  { x: 970, y: 28, s: 0.27, r: 10, b: 'bunga8', w: WARNA.ungu, m: 'normal' },
+  { x: 1006, y: 18, s: 0.26, r: -8, b: 'trofi', w: WARNA.kuning, m: 'normal', yEye: -12 },
+  { x: 980, y: 60, s: 0.28, r: 14, b: 'perisai', w: WARNA.teal, m: 'normal' },
+  { x: 1022, y: 58, s: 0.29, r: -6, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
+  { x: 1056, y: 42, s: 0.28, r: 12, b: 'jersey', w: WARNA.pink, m: 'normal', nomor: '7', yEye: -8 },
+  { x: 1070, y: 82, s: 0.31, r: -14, b: 'duri12', w: WARNA.hijau, m: 'normal' },
+  { x: 1028, y: 98, s: 0.33, r: 8, b: 'bola', w: WARNA.putihBola, m: 'normal' },
+  { x: 1116, y: 98, s: 0.35, r: 6, b: 'bunga6', w: WARNA.kuning, m: 'normal' },
+  { x: 1070, y: 126, s: 0.34, r: -10, b: 'peluit', w: WARNA.oranye, m: 'santai', yEye: 12 },
+  { x: 1114, y: 150, s: 0.36, r: 15, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
+  { x: 1066, y: 170, s: 0.37, r: -8, b: 'perisai', w: WARNA.hijau, m: 'normal' },
+  { x: 1154, y: 174, s: 0.39, r: 10, b: 'trofi', w: WARNA.kuning, m: 'normal', yEye: -14 },
+  { x: 1076, y: 206, s: 0.4, r: -12, b: 'duri12', w: WARNA.pink, m: 'normal' },
+  { x: 1134, y: 216, s: 0.42, r: 8, b: 'jersey', w: WARNA.oranye, m: 'normal', nomor: '9', yEye: -8 },
+  { x: 1096, y: 258, s: 0.43, r: -6, b: 'bola', w: WARNA.putihBola, m: 'normal' },
+  { x: 1156, y: 274, s: 0.44, r: 12, b: 'bunga8', w: WARNA.oranye, m: 'normal' },
 
   // Lengkungan tengah kanan menuju tengah
-  { x: 1064, y: 304, s: 0.46, r: -10, b: 'bunga6', w: WARNA.kuning, m: 'normal' },
-  { x: 1124, y: 326, s: 0.48, r: 8, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
-  { x: 1106, y: 368, s: 0.5, r: -8, b: 'lengkung', w: WARNA.hijau, m: 'usil' },
-  { x: 1030, y: 362, s: 0.52, r: 6, b: 'bintang5', w: WARNA.oranye, m: 'usil' },
-  { x: 964, y: 344, s: 0.48, r: -14, b: 'bunga6', w: WARNA.oranye, m: 'normal' },
-  { x: 932, y: 382, s: 0.52, r: 4, b: 'bunga8', w: WARNA.kuning, m: 'santai' },
-  { x: 1072, y: 424, s: 0.54, r: -8, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
-  { x: 1004, y: 428, s: 0.52, r: 10, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
-  { x: 954, y: 452, s: 0.56, r: -6, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
-  { x: 882, y: 422, s: 0.62, r: 8, b: 'lengkung', w: WARNA.kuning, m: 'santai' },
-  { x: 884, y: 492, s: 0.62, r: -10, b: 'duri12', w: WARNA.pink, m: 'normal' },
+  { x: 1066, y: 306, s: 0.46, r: -10, b: 'bunga6', w: WARNA.kuning, m: 'normal' },
+  { x: 1126, y: 328, s: 0.48, r: 8, b: 'perisai', w: WARNA.ungu, m: 'normal' },
+  { x: 1108, y: 370, s: 0.5, r: -8, b: 'lengkung', w: WARNA.hijau, m: 'usil' },
+  { x: 1032, y: 364, s: 0.52, r: 6, b: 'bintang5', w: WARNA.oranye, m: 'usil' },
+  { x: 966, y: 344, s: 0.5, r: -12, b: 'trofi', w: WARNA.kuning, m: 'santai', yEye: -14 },
+  { x: 932, y: 386, s: 0.54, r: 6, b: 'bola', w: WARNA.putihBola, m: 'normal' },
+  { x: 1074, y: 426, s: 0.54, r: -8, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
+  { x: 1006, y: 430, s: 0.53, r: 10, b: 'jersey', w: WARNA.ungu, m: 'normal', nomor: '8', yEye: -8 },
+  { x: 954, y: 454, s: 0.56, r: -6, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
+  { x: 882, y: 424, s: 0.62, r: 8, b: 'lengkung', w: WARNA.kuning, m: 'santai' },
+  { x: 886, y: 494, s: 0.62, r: -10, b: 'duri12', w: WARNA.pink, m: 'normal' },
 
   // Lengkungan tengah ke kiri
-  { x: 800, y: 416, s: 0.64, r: 12, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
+  { x: 802, y: 416, s: 0.64, r: 12, b: 'perisai', w: WARNA.ungu, m: 'normal' },
   { x: 742, y: 410, s: 0.68, r: -8, b: 'mahkota', w: WARNA.hijau, m: 'normal' },
-  { x: 764, y: 500, s: 0.74, r: 6, b: 'mahkota', w: WARNA.teal, m: 'santai' },
-  { x: 816, y: 506, s: 0.52, r: -6, b: 'bulat', w: WARNA.kuning, m: 'normal' },
+  { x: 766, y: 500, s: 0.74, r: 6, b: 'jersey', w: WARNA.teal, m: 'santai', nomor: '10', yEye: -10 },
+  { x: 820, y: 510, s: 0.54, r: -6, b: 'bola', w: WARNA.putihBola, m: 'normal' },
   { x: 668, y: 462, s: 0.68, r: 10, b: 'duri12', w: WARNA.pink, m: 'normal' },
-  { x: 696, y: 566, s: 0.74, r: -8, b: 'mahkota', w: WARNA.ungu, m: 'normal' },
-  { x: 582, y: 446, s: 0.72, r: 6, b: 'tumpuk', w: WARNA.kuning, m: 'normal' },
-  { x: 540, y: 438, s: 0.74, r: -12, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
-  { x: 576, y: 542, s: 0.74, r: 8, b: 'duri12', w: WARNA.pink, m: 'normal' },
-  { x: 472, y: 494, s: 0.78, r: -10, b: 'bintang5', w: WARNA.teal, m: 'normal' },
-  { x: 368, y: 498, s: 0.84, r: 8, b: 'bunga6', w: WARNA.kuning, m: 'normal' },
-  { x: 492, y: 616, s: 0.72, r: -6, b: 'duri12', w: WARNA.oranye, m: 'santai' },
+  { x: 696, y: 568, s: 0.74, r: -8, b: 'mahkota', w: WARNA.ungu, m: 'normal' },
+  { x: 582, y: 446, s: 0.74, r: 6, b: 'trofi', w: WARNA.kuning, m: 'normal', yEye: -14 },
+  { x: 538, y: 440, s: 0.74, r: -12, b: 'bintang5', w: WARNA.ungu, m: 'normal' },
+  { x: 576, y: 544, s: 0.74, r: 8, b: 'duri12', w: WARNA.pink, m: 'normal' },
+  { x: 472, y: 496, s: 0.8, r: -10, b: 'perisai', w: WARNA.teal, m: 'normal' },
+  { x: 368, y: 500, s: 0.84, r: 8, b: 'bunga6', w: WARNA.kuning, m: 'normal' },
+  { x: 492, y: 616, s: 0.74, r: -6, b: 'peluit', w: WARNA.oranye, m: 'santai', yEye: 12 },
 
   // Lapisan besar kiri bawah
-  { x: 294, y: 572, s: 0.88, r: 6, b: 'bintang5', w: WARNA.oranye, m: 'normal' },
-  { x: 196, y: 554, s: 1.05, r: -4, b: 'bulat', w: WARNA.kuning, m: 'normal' },
-  { x: 398, y: 574, s: 0.94, r: 10, b: 'bunga8', w: WARNA.hijau, m: 'normal' },
-  { x: 416, y: 678, s: 1.08, r: -8, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
-  { x: 266, y: 676, s: 1.12, r: 6, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
-  { x: 140, y: 716, s: 1.05, r: -10, b: 'mahkota', w: WARNA.oranye, m: 'normal' },
-  { x: 222, y: 842, s: 1.04, r: 14, b: 'duri12', w: WARNA.ungu, m: 'normal' },
+  { x: 294, y: 574, s: 0.88, r: 6, b: 'bintang5', w: WARNA.oranye, m: 'normal' },
+  { x: 196, y: 556, s: 1.06, r: -6, b: 'bola', w: WARNA.putihBola, m: 'normal' },
+  { x: 398, y: 576, s: 0.94, r: 10, b: 'bunga8', w: WARNA.hijau, m: 'normal' },
+  { x: 416, y: 680, s: 1.08, r: -8, b: 'bunga6', w: WARNA.hijau, m: 'normal' },
+  { x: 266, y: 678, s: 1.12, r: 6, b: 'jersey', w: WARNA.hijau, m: 'normal', nomor: '1', yEye: -10 },
+  { x: 140, y: 718, s: 1.05, r: -10, b: 'mahkota', w: WARNA.oranye, m: 'normal' },
+  { x: 222, y: 844, s: 1.04, r: 14, b: 'duri12', w: WARNA.ungu, m: 'normal' },
   { x: 396, y: 774, s: 1.08, r: -6, b: 'bintang5', w: WARNA.pink, m: 'usil' },
-  { x: 364, y: 836, s: 1.18, r: 4, b: 'bunga6', w: WARNA.pink, m: 'normal' },
-  { x: 528, y: 726, s: 1.16, r: -8, b: 'bintang5', w: WARNA.teal, m: 'normal' },
-  { x: 500, y: 846, s: 1.18, r: 10, b: 'bulat', w: WARNA.ungu, m: 'normal' },
+  { x: 364, y: 838, s: 1.18, r: 4, b: 'bunga6', w: WARNA.pink, m: 'normal' },
+  { x: 528, y: 726, s: 1.16, r: -8, b: 'perisai', w: WARNA.teal, m: 'normal' },
+  { x: 500, y: 848, s: 1.18, r: 10, b: 'bulat', w: WARNA.ungu, m: 'normal' },
 
   // Barisan raksasa bawah tengah sampai kanan bawah
   { x: 586, y: 792, s: 1.38, r: -8, b: 'tumpuk', w: WARNA.pink, m: 'normal' },
   { x: 750, y: 866, s: 1.32, r: 10, b: 'bunga8', w: WARNA.kuning, m: 'normal' },
-  { x: 744, y: 742, s: 1.36, r: -6, b: 'bunga8', w: WARNA.oranye, m: 'normal' },
-  { x: 882, y: 786, s: 1.56, r: 4, b: 'bulat', w: WARNA.kuning, m: 'normal' },
-  { x: 1020, y: 760, s: 1.66, r: -6, b: 'bulat', w: WARNA.hijau, m: 'normal' },
-  { x: 1076, y: 834, s: 1.62, r: 6, b: 'mahkota', w: WARNA.ungu, m: 'normal' },
-  { x: 1266, y: 742, s: 2.02, r: -4, b: 'bulat', w: WARNA.kuning, m: 'normal' },
-  { x: 1322, y: 882, s: 1.85, r: 8, b: 'bulat', w: WARNA.pink, m: 'normal' },
+  { x: 744, y: 742, s: 1.36, r: -6, b: 'jersey', w: WARNA.oranye, m: 'normal', nomor: '10', yEye: -10 },
+  { x: 888, y: 786, s: 1.54, r: 4, b: 'trofi', w: WARNA.kuning, m: 'normal', yEye: -14 },
+  { x: 1024, y: 760, s: 1.62, r: -6, b: 'bulat', w: WARNA.hijau, m: 'normal' },
+  { x: 1084, y: 834, s: 1.56, r: 6, b: 'perisai', w: WARNA.ungu, m: 'normal' },
+  { x: 1266, y: 742, s: 1.92, r: -8, b: 'bola', w: WARNA.putihBola, m: 'normal' },
+  { x: 1324, y: 886, s: 1.82, r: 8, b: 'bulat', w: WARNA.pink, m: 'normal' },
 ];
 
 export default function CharacterStream() {
@@ -213,6 +333,25 @@ export default function CharacterStream() {
         preserveAspectRatio="xMidYMax slice"
         className="landing-svg"
       >
+        {/* Garis lapangan sepak bola samar di latar putih */}
+        <g
+          className="pitch-watermark"
+          fill="none"
+          stroke="rgba(22, 22, 24, 0.055)"
+          strokeWidth="2"
+        >
+          <rect x="44" y="44" width="1352" height="812" rx="18" />
+          <line x1="720" y1="44" x2="720" y2="856" />
+          <circle cx="720" cy="450" r="130" />
+          <circle cx="720" cy="450" r="6" fill="rgba(22, 22, 24, 0.06)" />
+          <rect x="44" y="255" width="190" height="390" />
+          <rect x="44" y="345" width="76" height="210" />
+          <path d="M 234 360 A 110 110 0 0 1 234 540" />
+          <rect x="1206" y="255" width="190" height="390" />
+          <rect x="1320" y="345" width="76" height="210" />
+          <path d="M 1206 360 A 110 110 0 0 0 1206 540" />
+        </g>
+
         {DAFTAR_KARAKTER.map((c, idx) => (
           <g
             key={idx}
@@ -225,8 +364,8 @@ export default function CharacterStream() {
                 animationDuration: `${4.6 + (idx % 5) * 0.65}s`,
               }}
             >
-              <BentukKarakter bentuk={c.b} warna={c.w} />
-              <MataKarakter gaya={c.m} offset={offset} />
+              <BentukKarakter bentuk={c.b} warna={c.w} nomor={c.nomor} />
+              <MataKarakter gaya={c.m} offset={offset} yShift={c.yEye || 0} />
             </g>
           </g>
         ))}
