@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Pembungkus Axios untuk semua panggilan ke backend (metode GitBook + Tugas 4).
-const BASE = import.meta.env?.VITE_API_URL || '/api';
+const BASE = (import.meta.env?.VITE_API_URL || '/api').replace(/\/+$/, '');
 const TOKEN_KEY = 'token';
 
 export const tokenStore = {
