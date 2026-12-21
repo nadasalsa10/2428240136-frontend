@@ -1,7 +1,10 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth.jsx';
+import IkonBola from './IkonBola.jsx';
+import PitchBackground from './PitchBackground.jsx';
 
 const MENU = [
+  { to: '/', label: 'Beranda', end: true },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/players', label: 'Pemain' },
   { to: '/profil', label: 'Profil' },
@@ -13,15 +16,18 @@ export default function Layout() {
 
   return (
     <div className="app">
+      <PitchBackground variant="app" />
+
       <header className="topbar">
         <div className="topbar-inner">
           <div className="topbar-kiri">
             <Link to="/" className="brand">
-              Liga Sepak Bola
+              <IkonBola size={20} />
+              <span>Liga Sepak Bola</span>
             </Link>
             <nav className="menu" aria-label="Navigasi utama">
               {MENU.map((m) => (
-                <NavLink key={m.to} to={m.to}>
+                <NavLink key={m.to} to={m.to} end={m.end}>
                   {m.label}
                 </NavLink>
               ))}
@@ -29,7 +35,10 @@ export default function Layout() {
           </div>
 
           <div className="akun">
-            <span className="identitas-npm">NPM: 2428240136</span>
+            <span className="identitas-npm">
+              <IkonBola size={14} />
+              <span>NPM: 2428240136</span>
+            </span>
             {user ? (
               <>
                 <span
@@ -76,6 +85,10 @@ export default function Layout() {
 
       <footer className="footer-aplikasi">
         <span>PAW II — Liga Sepak Bola | NPM: 2428240136</span>
+        {' · '}
+        <Link to="/" className="footer-link">
+          Beranda
+        </Link>
         {' · '}
         <Link to="/tentang" className="footer-link">
           Tentang

@@ -41,7 +41,9 @@ export default function PlayerDetailPage() {
             <div>
               <dt>Posisi</dt>
               <dd>
-                <span className="badge">{player.posisi}</span>
+                <span className={`badge pos-${player.posisi?.toLowerCase()}`}>
+                  {player.posisi}
+                </span>
               </dd>
             </div>
             <div>

@@ -35,7 +35,9 @@ export default function TabelPemain({
               </td>
               <td>{p.klub}</td>
               <td>
-                <span className="badge">{p.posisi}</span>
+                <span className={`badge pos-${p.posisi?.toLowerCase()}`}>
+                  {p.posisi}
+                </span>
               </td>
               <td className="mono">{p.nomorPunggung ?? '—'}</td>
               <td>{p.kewarganegaraan || '—'}</td>

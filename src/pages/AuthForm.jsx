@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth.jsx';
 import ErrorBox from '../components/ErrorBox.jsx';
+import IkonBola from '../components/IkonBola.jsx';
+import PitchBackground from '../components/PitchBackground.jsx';
 
 function validasiAuth(daftar, form) {
   const errors = {};
@@ -104,13 +106,20 @@ export default function AuthForm({ mode }) {
 
   return (
     <div className="auth-wrap">
+      <PitchBackground variant="auth" />
       <form className="kartu auth" onSubmit={kirim} noValidate>
         <div className="auth-header">
           <div>
+            <Link to="/" className="auth-brand-link">
+              <IkonBola size={16} />
+              <span>Liga Sepak Bola</span>
+            </Link>
             <h1>{daftar ? 'Daftar akun' : 'Masuk'}</h1>
-            <p className="redup auth-sub">Liga Sepak Bola</p>
           </div>
-          <span className="identitas-npm">NPM: 2428240136</span>
+          <span className="identitas-npm">
+            <IkonBola size={13} />
+            <span>NPM: 2428240136</span>
+          </span>
         </div>
 
         <ErrorBox error={error} />
