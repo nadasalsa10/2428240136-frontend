@@ -36,13 +36,27 @@ export default function PlayerDetailPage() {
             </div>
             <div>
               <dt>Klub</dt>
-              <dd>{player.klub}</dd>
+              <dd>
+                {player.klubId?.kode
+                  ? `${player.klubId.kode} — ${player.klubId.nama}`
+                  : player.klub}
+              </dd>
             </div>
+            {player.klubId?.stadion && (
+              <div>
+                <dt>Stadion Klub</dt>
+                <dd>{player.klubId.stadion}</dd>
+              </div>
+            )}
             <div>
               <dt>Posisi</dt>
               <dd>
-                <span className={`badge pos-${player.posisi?.toLowerCase()}`}>
-                  {player.posisi}
+                <span
+                  className={`badge pos-${(player.posisiId?.nama ?? player.posisi)?.toLowerCase()}`}
+                >
+                  {player.posisiId?.kode
+                    ? `${player.posisiId.kode} — ${player.posisiId.nama}`
+                    : player.posisi}
                 </span>
               </dd>
             </div>

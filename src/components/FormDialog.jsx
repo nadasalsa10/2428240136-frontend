@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ErrorBox from './ErrorBox.jsx';
+import SelectField from './SelectField.jsx';
 
 // Membaca nilai dari state datar maupun bersarang (mis. "alamat.kota")
 function ambilNilai(obj, path) {
@@ -20,7 +21,7 @@ function ubahNilai(obj, path, value) {
 }
 
 // Dialog formulir generik (metode GitBook Pertemuan 5) dengan dukungan
-// validasi sisi klien dan state bersarang (Kuis 3, mis. alamat.kota).
+// SelectField dinamis (/klub, /posisi), validasi sisi klien, dan state bersarang.
 export default function FormDialog({
   title,
   fields,
@@ -89,7 +90,13 @@ export default function FormDialog({
               {f.required && <i className="wajib"> *</i>}
             </span>
 
-            {f.type === 'select' ? (
+            {f.type === 'select' && f.optionsFrom ? (
+              <SelectField
+                field={f}
+                value={ambilNilai(values, f.name)}
+                onChange={(v) => ubah(f.name, v)}
+              />
+            ) : f.type === 'select' ? (
               <select
                 id={f.name}
                 value={ambilNilai(values, f.name)}

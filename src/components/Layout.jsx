@@ -7,6 +7,8 @@ const MENU = [
   { to: '/', label: 'Beranda', end: true },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/players', label: 'Pemain' },
+  { to: '/klub', label: 'Klub' },
+  { to: '/posisi', label: 'Posisi' },
   { to: '/profil', label: 'Profil' },
 ];
 

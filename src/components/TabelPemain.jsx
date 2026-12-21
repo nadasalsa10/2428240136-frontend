@@ -33,10 +33,25 @@ export default function TabelPemain({
                   <b>{p.nama}</b>
                 </Link>
               </td>
-              <td>{p.klub}</td>
+              <td
+                title={
+                  p.klubId?.stadion
+                    ? `${p.klubId.kode} — ${p.klubId.stadion}`
+                    : undefined
+                }
+              >
+                {p.klubId?.nama ?? p.klub}
+              </td>
               <td>
-                <span className={`badge pos-${p.posisi?.toLowerCase()}`}>
-                  {p.posisi}
+                <span
+                  className={`badge pos-${(p.posisiId?.nama ?? p.posisi)?.toLowerCase()}`}
+                  title={
+                    p.posisiId?.deskripsi
+                      ? `${p.posisiId.kode} — ${p.posisiId.deskripsi}`
+                      : undefined
+                  }
+                >
+                  {p.posisiId?.nama ?? p.posisi}
                 </span>
               </td>
               <td className="mono">{p.nomorPunggung ?? '—'}</td>

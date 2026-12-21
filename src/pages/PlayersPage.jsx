@@ -10,14 +10,6 @@ import JudulHalaman from '../components/JudulHalaman.jsx';
 import Pagination from '../components/Pagination.jsx';
 import TabelPemain from '../components/TabelPemain.jsx';
 
-const POSISI_OPSI = [
-  { value: '', label: 'Semua posisi' },
-  { value: 'kiper', label: 'Kiper' },
-  { value: 'bek', label: 'Bek' },
-  { value: 'gelandang', label: 'Gelandang' },
-  { value: 'penyerang', label: 'Penyerang' },
-];
-
 const SORT_OPSI = [
   { value: '-id', label: 'Terbaru (ID turun)' },
   { value: 'id', label: 'Terlama (ID naik)' },
@@ -29,6 +21,8 @@ const SORT_OPSI = [
 
 const LIMIT_OPSI = ['2', '5', '10', '25'];
 
+const idRef = (v) => (v && typeof v === 'object' ? (v.id ?? v._id ?? '') : (v ?? ''));
+
 const FIELDS = [
   {
     name: 'nama',
@@ -37,17 +31,20 @@ const FIELDS = [
     placeholder: 'mis. Fajar Ramadhan',
   },
   {
-    name: 'klub',
+    name: 'klubId',
     label: 'Klub',
+    type: 'select',
     required: true,
-    placeholder: 'mis. Garuda FC',
+    optionsFrom: '/klub',
+    optionLabel: (k) => `${k.kode} — ${k.nama}`,
   },
   {
-    name: 'posisi',
+    name: 'posisiId',
     label: 'Posisi',
     type: 'select',
     required: true,
-    options: POSISI_OPSI.filter((p) => p.value !== ''),
+    optionsFrom: '/posisi',
+    optionLabel: (p) => `${p.kode} — ${p.nama}`,
   },
   {
     name: 'nomorPunggung',
@@ -77,12 +74,12 @@ const FIELDS = [
   },
 ];
 
-// Data dari backend -> state formulir dengan objek bersarang (alamat.jalan & alamat.kota)
+// Data dari backend (populated klubId & posisiId) -> state formulir dengan nested alamat
 function keForm(p) {
   return {
     nama: p?.nama ?? '',
-    klub: p?.klub ?? '',
-    posisi: p?.posisi ?? '',
+    klubId: idRef(p?.klubId),
+    posisiId: idRef(p?.posisiId),
     nomorPunggung:
       p?.nomorPunggung !== undefined ? String(p.nomorPunggung) : '',
     kewarganegaraan: p?.kewarganegaraan ?? '',
@@ -97,8 +94,8 @@ function keForm(p) {
 function keBody(v) {
   return {
     nama: v.nama.trim(),
-    klub: v.klub.trim(),
-    posisi: v.posisi,
+    klubId: v.klubId,
+    posisiId: v.posisiId,
     nomorPunggung: Number(v.nomorPunggung),
     kewarganegaraan: v.kewarganegaraan.trim(),
     alamat: {
@@ -108,7 +105,7 @@ function keBody(v) {
   };
 }
 
-// Validasi sisi klien termasuk properti bersarang alamat.kota
+// Validasi sisi klien termasuk relasi klubId, posisiId, dan properti bersarang alamat.kota
 function validasiPemain(v) {
   const errors = {};
   if (!v.nama.trim()) {
@@ -117,12 +114,12 @@ function validasiPemain(v) {
     errors.nama = 'Nama pemain minimal 2 karakter.';
   }
 
-  if (!v.klub.trim()) {
-    errors.klub = 'Nama klub wajib diisi.';
+  if (!v.klubId) {
+    errors.klubId = 'Klub pemain wajib dipilih.';
   }
 
-  if (!v.posisi) {
-    errors.posisi = 'Posisi pemain wajib dipilih.';
+  if (!v.posisiId) {
+    errors.posisiId = 'Posisi pemain wajib dipilih.';
   }
 
   const nomor = Number(v.nomorPunggung);
@@ -154,7 +151,7 @@ export default function PlayersPage() {
   const [aksiError, setAksiError] = useState(null);
   const [suksesPesan, setSuksesPesan] = useState('');
 
-  // Status filter disimpan di URL agar bisa dibagikan / di-refresh (GitBook Pertemuan 3)
+  // Status filter disimpan di URL (GitBook Pertemuan 3)
   const q = {
     page: params.get('page') || '1',
     limit: params.get('limit') || '10',
@@ -164,31 +161,20 @@ export default function PlayersPage() {
     kota: params.get('kota') || '',
   };
 
-  const [klubInput, setKlubInput] = useState(q.klub);
   const [kotaInput, setKotaInput] = useState(q.kota);
 
-  // Sinkronkan input teks bila URL berubah (tombol Back/Forward atau Reset)
-  useEffect(() => {
-    setKlubInput(q.klub);
-  }, [q.klub]);
-
+  // Sinkronkan input kota bila URL berubah (Back/Forward atau Reset)
   useEffect(() => {
     setKotaInput(q.kota);
   }, [q.kota]);
 
-  // Terapkan filter Klub & Kota otomatis saat pengguna mengetik (debounce 300ms)
+  // Terapkan filter Kota secara live saat pengguna mengetik (debounce 300ms)
   useEffect(() => {
-    const klubBersih = klubInput.trim();
     const kotaBersih = kotaInput.trim();
-    if (klubBersih === q.klub && kotaBersih === q.kota) return undefined;
+    if (kotaBersih === q.kota) return undefined;
 
     const timer = setTimeout(() => {
-      const baru = {
-        ...q,
-        klub: klubBersih,
-        kota: kotaBersih,
-        page: '1',
-      };
+      const baru = { ...q, kota: kotaBersih, page: '1' };
       setParams(
         Object.fromEntries(Object.entries(baru).filter(([, v]) => v !== '')),
         { replace: true }
@@ -196,21 +182,22 @@ export default function PlayersPage() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [klubInput, kotaInput]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kotaInput]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Hilangkan pesan sukses otomatis setelah 3 detik (Latihan Pertemuan 5)
+  // Hilangkan pesan sukses otomatis setelah 3 detik
   useEffect(() => {
     if (!suksesPesan) return undefined;
     const t = setTimeout(() => setSuksesPesan(''), 3000);
     return () => clearTimeout(t);
   }, [suksesPesan]);
 
-  // Seluruh parameter query dikirim ke backend GET /players?page=...&limit=...&sort=...
+  // Ambil data pemain beserta daftar opsi dari collection terpisah /klub dan /posisi
   const { data, error, loading, reload } = useApi(`/players${qs(q)}`);
+  const { data: daftarKlub } = useApi('/klub');
+  const { data: daftarPosisi } = useApi('/posisi');
 
   const setQ = (perubahan) => {
     const baru = { ...q, ...perubahan };
-    // Filter berubah -> kembali ke halaman 1
     if (!('page' in perubahan)) baru.page = '1';
     setParams(
       Object.fromEntries(Object.entries(baru).filter(([, v]) => v !== ''))
@@ -314,7 +301,7 @@ export default function PlayersPage() {
         className="filter"
         onSubmit={(e) => {
           e.preventDefault();
-          setQ({ klub: klubInput.trim(), kota: kotaInput.trim() });
+          setQ({ kota: kotaInput.trim() });
         }}
       >
         <label className="field">
@@ -323,9 +310,10 @@ export default function PlayersPage() {
             value={q.posisi}
             onChange={(e) => setQ({ posisi: e.target.value })}
           >
-            {POSISI_OPSI.map((p) => (
-              <option key={p.value || 'semua'} value={p.value}>
-                {p.label}
+            <option value="">Semua posisi</option>
+            {(daftarPosisi ?? []).map((p) => (
+              <option key={p.id} value={p.nama}>
+                {p.kode} — {p.nama}
               </option>
             ))}
           </select>
@@ -333,14 +321,17 @@ export default function PlayersPage() {
 
         <label className="field">
           <span>Klub</span>
-          <input
-            value={klubInput}
-            placeholder="mis. Garuda FC"
-            onChange={(e) => setKlubInput(e.target.value)}
-            onBlur={() =>
-              klubInput.trim() !== q.klub && setQ({ klub: klubInput.trim() })
-            }
-          />
+          <select
+            value={q.klub}
+            onChange={(e) => setQ({ klub: e.target.value })}
+          >
+            <option value="">Semua klub</option>
+            {(daftarKlub ?? []).map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.kode} — {k.nama}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label className="field">
@@ -383,7 +374,6 @@ export default function PlayersPage() {
           </select>
         </label>
 
-        {/* Memastikan tombol Enter pada input Klub/Kota langsung memicu onSubmit */}
         <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
       </form>
 
@@ -428,7 +418,7 @@ export default function PlayersPage() {
       {confirmHapus && (
         <ConfirmDialog
           title="Hapus Pemain"
-          message={`Yakin ingin menghapus pemain ${confirmHapus.nama} (${confirmHapus.klub})?`}
+          message={`Yakin ingin menghapus pemain ${confirmHapus.nama} (${confirmHapus.klubId?.nama ?? confirmHapus.klub})?`}
           busy={menghapus}
           onConfirm={hapus}
           onCancel={() => setConfirmHapus(null)}

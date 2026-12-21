@@ -17,13 +17,24 @@ export default function DashboardPage() {
   const sort = params.get('sort') || '-id';
 
   const { data, error, loading } = useApi('/players');
+  const { data: daftarKlub } = useApi('/klub');
+  const { data: daftarPosisi } = useApi('/posisi');
   const players = data ?? [];
-  const jumlahKlub = new Set(players.map((p) => p.klub)).size;
+  const jumlahKlub = Array.isArray(daftarKlub)
+    ? daftarKlub.length
+    : new Set(players.map((p) => p.klub)).size;
   const playersTerurut = urutkanPemain(players, sort);
 
-  const perPosisi = POSISI_DAFTAR.map((pos) => ({
+  const posisiList =
+    Array.isArray(daftarPosisi) && daftarPosisi.length > 0
+      ? daftarPosisi.map((pos) => pos.nama.toLowerCase())
+      : POSISI_DAFTAR;
+
+  const perPosisi = posisiList.map((pos) => ({
     posisi: pos,
-    jumlah: players.filter((p) => p.posisi?.toLowerCase() === pos).length,
+    jumlah: players.filter(
+      (p) => (p.posisiId?.nama ?? p.posisi)?.toLowerCase() === pos
+    ).length,
   }));
 
   return (

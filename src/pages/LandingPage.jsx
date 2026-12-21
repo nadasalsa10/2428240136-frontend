@@ -24,6 +24,8 @@ export default function LandingPage() {
           </span>
           <nav className="landing-links" aria-label="Navigasi landing page">
             <Link to="/players">Pemain</Link>
+            <Link to="/klub">Klub</Link>
+            <Link to="/posisi">Posisi</Link>
             <Link to="/dashboard">Dashboard</Link>
             <Link to="/profil">Profil</Link>
             {user ? (

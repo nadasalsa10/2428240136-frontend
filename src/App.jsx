@@ -8,7 +8,9 @@ import PlayerDetailPage from './pages/PlayerDetailPage.jsx';
 import PlayersPage from './pages/PlayersPage.jsx';
 import ProfilPage from './pages/ProfilPage.jsx';
 import Register from './pages/Register.jsx';
+import ResourcePage from './pages/ResourcePage.jsx';
 import TentangPage from './pages/TentangPage.jsx';
+import { resources } from './resources.jsx';
 
 export default function App() {
   return (
@@ -20,6 +22,13 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/players" element={<PlayersPage />} />
         <Route path="/players/:id" element={<PlayerDetailPage />} />
+        {resources.map((r) => (
+          <Route
+            key={r.path}
+            path={r.path}
+            element={<ResourcePage key={r.path} config={r} />}
+          />
+        ))}
         <Route
           path="/profil"
           element={
