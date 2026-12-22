@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import Layout from './components/Layout.jsx';
 import WajibLogin from './components/WajibLogin.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import KlubDetailPage from './pages/KlubDetailPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import Login from './pages/Login.jsx';
 import PlayerDetailPage from './pages/PlayerDetailPage.jsx';
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/players" element={<PlayersPage />} />
         <Route path="/players/:id" element={<PlayerDetailPage />} />
+        <Route path="/klub/:id" element={<KlubDetailPage />} />
         {resources.map((r) => (
           <Route
             key={r.path}

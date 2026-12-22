@@ -40,7 +40,16 @@ export default function TabelPemain({
                     : undefined
                 }
               >
-                {p.klubId?.nama ?? p.klub}
+                {p.klubId?.id || p.klubId?._id ? (
+                  <Link
+                    to={`/klub/${p.klubId.id || p.klubId._id}`}
+                    className="link-pemain"
+                  >
+                    {p.klubId.nama}
+                  </Link>
+                ) : (
+                  p.klub
+                )}
               </td>
               <td>
                 <span

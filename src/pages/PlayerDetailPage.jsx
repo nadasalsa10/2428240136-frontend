@@ -37,9 +37,16 @@ export default function PlayerDetailPage() {
             <div>
               <dt>Klub</dt>
               <dd>
-                {player.klubId?.kode
-                  ? `${player.klubId.kode} — ${player.klubId.nama}`
-                  : player.klub}
+                {player.klubId?.id || player.klubId?._id ? (
+                  <Link
+                    to={`/klub/${player.klubId.id || player.klubId._id}`}
+                    className="link-pemain"
+                  >
+                    {player.klubId.kode} — {player.klubId.nama}
+                  </Link>
+                ) : (
+                  player.klub
+                )}
               </dd>
             </div>
             {player.klubId?.stadion && (

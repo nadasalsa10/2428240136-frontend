@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 // Konfigurasi halaman CRUD collection terpisah (Klub & Posisi) — pola GitBook Pertemuan 6.
 export const resources = [
   {
@@ -44,9 +46,28 @@ export const resources = [
     },
     columns: [
       { label: 'Kode', render: (r) => <b className="mono">{r.kode}</b> },
-      { label: 'Nama Klub', render: (r) => <b>{r.nama}</b> },
+      {
+        label: 'Nama Klub',
+        render: (r) => (
+          <Link to={`/klub/${r.id || r._id}`} className="link-pemain">
+            <b>{r.nama}</b>
+          </Link>
+        ),
+      },
       { label: 'Kota', render: (r) => r.kota || '—' },
       { label: 'Stadion', render: (r) => r.stadion || '—' },
+      {
+        label: 'Pemain',
+        render: (r) => (
+          <Link
+            to={`/players?klub=${r.id || r._id}`}
+            className="badge"
+            title={`Lihat semua pemain ${r.nama}`}
+          >
+            {r.jumlahPemain ?? 0} pemain
+          </Link>
+        ),
+      },
     ],
   },
   {
